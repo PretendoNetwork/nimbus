@@ -9,8 +9,6 @@
 #include <3ds.h>
 #include <algorithm>
 #include <string>
-#include <vector>
-#include <array>
 
 #define NIMBUS_UPDATE_PATH "/3ds/nimbus/update"
 
