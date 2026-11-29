@@ -1,6 +1,8 @@
 #include "common.hpp"
 #include <3ds/services/cfgu.h>
 #include <format>
+#include <vector>
+#include <array>
 
 // credit to the universal-team for most/all of the code past here
 C2D_Font font;

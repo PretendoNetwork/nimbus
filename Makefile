@@ -68,10 +68,10 @@ all:
 	@rm -rf $(PATCHES_OUT_FOLDER)
 
 # build and copy the 3dsx version of the app
-	@$(MAKE) -C app 3dsx
-	@echo copied 3dsx to 3dsx/combined out folder...
-	@cp app/*.3dsx $(3DSX_OUT_FOLDER)/$(3DS_OUT)
-	@cp app/*.3dsx $(COMBINED_OUT_FOLDER)/$(3DS_OUT)
+        @$(MAKE) -C app 3dsx
+        @echo copied 3dsx to 3dsx/combined out folder...
+        @cp app/*.3dsx $(3DSX_OUT_FOLDER)/$(3DS_OUT)/nimbus/
+        @cp app/*.3dsx $(COMBINED_OUT_FOLDER)/$(3DS_OUT)/nimbus/
 	
 # build and copy the cia version of the app
 	@$(MAKE) -C app cia
