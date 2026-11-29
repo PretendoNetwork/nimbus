@@ -9,6 +9,7 @@
 #include <3ds.h>
 #include <algorithm>
 #include <string>
+#include <vector>
 
 #define NIMBUS_UPDATE_PATH "/3ds/nimbus/update"
 
@@ -94,6 +95,10 @@ struct MainStruct {
 	s64 lumaOptions;
 	bool gamePatchingEnabled;
 	bool externalFirmsAndModulesEnabled;
+    bool sdModeEnabled = false;
+	bool bootFirmValid = false;
+	bool filesChecked = false;
+	std::vector<std::string> missingFiles;
 
 	PromptState prompt;
 };
