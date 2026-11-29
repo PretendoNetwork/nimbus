@@ -3,6 +3,8 @@
 #include <cstdio>
 #include <cstring>
 #include <format>
+#include <string>
+#include <vector>
 
 namespace
 {
