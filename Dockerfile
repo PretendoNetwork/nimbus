@@ -4,7 +4,7 @@ ENV DEVKITPRO=/opt/devkitpro
 ENV DEVKITARM=/opt/devkitpro/devkitARM
 ENV PATH="${DEVKITPRO}/tools/bin:${DEVKITARM}/bin:${PATH}"
 
-# Dépendances système pour compiler CTRPluginFramework et les outils annexes
+# Dépendances système pour compiler les outils annexes
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     cmake \
@@ -12,10 +12,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Compilation et installation de CTRPluginFramework (libctrpf) depuis les sources officielles
+# Installation de libctrpf depuis CTRPluginFramework-BlankTemplate (PabloMK7)
 WORKDIR /tmp/ctrpf
-RUN git clone --depth 1 https://github.com/mariohackandglitch/CTRPluginFramework.git \
-    && make -C CTRPluginFramework/Library -j"$(nproc)" install \
+RUN git clone --depth 1 https://github.com/PabloMK7/CTRPluginFramework-BlankTemplate.git \
+    && cp -r CTRPluginFramework-BlankTemplate/libctrpf/* "${DEVKITPRO}/" \
     && rm -rf /tmp/ctrpf
 
 # Compilation et installation de 3gxtool et bannertool
