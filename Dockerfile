@@ -12,13 +12,24 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Installation de CTRPluginFramework depuis la release v0.8.0 de CTRPluginFramework-BlankTemplate
+# Recherche et installation de CTRPluginFramework depuis CTRPluginFramework-BlankTemplate
 WORKDIR /tmp/ctrpf
-RUN apt-get update && apt-get install -y --no-install-recommends curl unzip python3 \
-    && rm -rf /var/lib/apt/lists/* \
-    && curl -sSL https://api.github.com/repos/PabloMK7/CTRPluginFramework-BlankTemplate/releases/latest \
-       | python3 -c "import sys, json; data=json.load(sys.stdin); print('\n'.join(a['browser_download_url'] for a in data.get('assets', [])))" \
-    && mkdir -p "${DEVKITPRO}/include" "${DEVKITPRO}/lib" "${DEVKITPRO}/libctrpf"
+RUN git clone --depth 1 https://github.com/PabloMK7/CTRPluginFramework-BlankTemplate.git \
+    && echo "=== Fichiers .hpp trouvés ===" \
+    && find CTRPluginFramework-BlankTemplate -name "*.hpp" \
+    && echo "=== Fichiers .a trouvés ===" \
+    && find CTRPluginFramework-BlankTemplate -name "*.a" \
+    && mkdir -p "${DEVKITPRO}/include" "${DEVKITPRO}/lib" "${DEVKITPRO}/libctrpf/include" "${DEVKITPRO}/libctrpf/lib" \
+    && for h in $(find CTRPluginFramework-BlankTemplate -name "CTRPluginFramework.hpp"); do \
+         HDIR=$(dirname "$h"); \
+         cp -r "$HDIR"/* "${DEVKITPRO}/include/" || true; \
+         cp -r "$HDIR"/* "${DEVKITPRO}/libctrpf/include/" || true; \
+       done \
+    && for a in $(find CTRPluginFramework-BlankTemplate -name "*.a"); do \
+         cp "$a" "${DEVKITPRO}/lib/" || true; \
+         cp "$a" "${DEVKITPRO}/libctrpf/lib/" || true; \
+       done \
+    && rm -rf /tmp/ctrpf
 
 WORKDIR /tmp/tools
 RUN (git clone --depth 1 https://github.com/PabloMK7/3gxtool.git \
