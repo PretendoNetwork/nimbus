@@ -4,22 +4,19 @@ ENV DEVKITPRO=/opt/devkitpro
 ENV DEVKITARM=/opt/devkitpro/devkitARM
 ENV PATH="${DEVKITPRO}/tools/bin:${DEVKITARM}/bin:${PATH}"
 
-# Dépendances système pour compiler les outils annexes et extraire les paquets
+# Dépendances système pour compiler CTRPluginFramework et les outils annexes
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     cmake \
-    curl \
     git \
     ca-certificates \
-    zstd \
     && rm -rf /var/lib/apt/lists/*
 
-# Installation directe de libctrpf depuis GitHub (contourne le 403 de pkg.devkitpro.org)
-WORKDIR /tmp/pkg
-RUN git clone --depth 1 https://github.com/thepixellizeross/packages.git \
-    && PKG_FILE=$(find packages -name "libctrpf-*.pkg.tar.*" | head -n 1) \
-    && tar --use-compress-program=unzstd -xf "$PKG_FILE" -C / \
-    && rm -rf /tmp/pkg
+# Compilation et installation de CTRPluginFramework (libctrpf) depuis les sources officielles
+WORKDIR /tmp/ctrpf
+RUN git clone --depth 1 https://github.com/PabloMK7/CTRPluginFramework.git \
+    && make -C CTRPluginFramework/Library -j"$(nproc)" install \
+    && rm -rf /tmp/ctrpf
 
 # Compilation et installation de 3gxtool et bannertool
 WORKDIR /tmp/tools
