@@ -4,17 +4,22 @@ ENV DEVKITPRO=/opt/devkitpro
 ENV DEVKITARM=/opt/devkitpro/devkitARM
 ENV PATH="${DEVKITPRO}/tools/bin:${DEVKITARM}/bin:${PATH}"
 
-# Dépendances système pour compiler les outils annexes
+# Dépendances système pour compiler les outils annexes et extraire les paquets
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     cmake \
+    curl \
     git \
     ca-certificates \
+    zstd \
     && rm -rf /var/lib/apt/lists/*
 
-# Ajout du dépôt thepixellizeross-lib pour libctrpf
-RUN printf '\n[thepixellizeross-lib]\nServer = https://thepixellizeross.github.io/packages/lib\nSigLevel = Optional TrustAll\n' >> /etc/pacman.conf \
-    && dkp-pacman -Syu --noconfirm libctrpf
+# Installation directe de libctrpf depuis GitHub (contourne le 403 de pkg.devkitpro.org)
+WORKDIR /tmp/pkg
+RUN git clone --depth 1 https://github.com/thepixellizeross/packages.git \
+    && PKG_FILE=$(find packages -name "libctrpf-*.pkg.tar.*" | head -n 1) \
+    && tar --use-compress-program=unzstd -xf "$PKG_FILE" -C / \
+    && rm -rf /tmp/pkg
 
 # Compilation et installation de 3gxtool et bannertool
 WORKDIR /tmp/tools
