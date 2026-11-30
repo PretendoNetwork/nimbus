@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Compilation et installation de CTRPluginFramework (libctrpf) depuis les sources officielles
 WORKDIR /tmp/ctrpf
-RUN git clone --depth 1 https://github.com/PabloMK7/CTRPluginFramework.git \
+RUN git clone --depth 1 https://github.com/mariohackandglitch/CTRPluginFramework.git \
     && make -C CTRPluginFramework/Library -j"$(nproc)" install \
     && rm -rf /tmp/ctrpf
 
