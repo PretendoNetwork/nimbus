@@ -12,14 +12,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Installation de libctrpf depuis CTRPluginFramework-BlankTemplate (PabloMK7)
+# Installation de CTRPluginFramework (en-têtes et libctrpf.a) depuis CTRPluginFramework-BlankTemplate
 WORKDIR /tmp/ctrpf
 RUN git clone --depth 1 https://github.com/PabloMK7/CTRPluginFramework-BlankTemplate.git \
-    && ls -la CTRPluginFramework-BlankTemplate \
-    && if [ -d "CTRPluginFramework-BlankTemplate/libctrpf" ]; then \
-         cp -r CTRPluginFramework-BlankTemplate/libctrpf/* "${DEVKITPRO}/"; \
-       elif [ -d "CTRPluginFramework-BlankTemplate/include" ] || [ -d "CTRPluginFramework-BlankTemplate/lib" ]; then \
-         cp -r CTRPluginFramework-BlankTemplate/include CTRPluginFramework-BlankTemplate/lib "${DEVKITPRO}/" 2>/dev/null || true; \
+    && find CTRPluginFramework-BlankTemplate -maxdepth 4 \
+    && mkdir -p "${DEVKITPRO}/include" "${DEVKITPRO}/lib" "${DEVKITPRO}/libctrpf" \
+    && HPP_DIR=$(find CTRPluginFramework-BlankTemplate -name "CTRPluginFramework.hpp" -exec dirname {} \; | head -n 1) \
+    && if [ -n "$HPP_DIR" ]; then \
+         cp -r "$HPP_DIR"/* "${DEVKITPRO}/include/" \
+         && cp -r "$HPP_DIR"/* "${DEVKITPRO}/libctrpf/"; \
+       fi \
+    && LIB_FILE=$(find CTRPluginFramework-BlankTemplate -name "libctrpf.a" | head -n 1) \
+    && if [ -n "$LIB_FILE" ]; then \
+         cp "$LIB_FILE" "${DEVKITPRO}/lib/" \
+         && cp "$LIB_FILE" "${DEVKITPRO}/libctrpf/"; \
        fi \
     && rm -rf /tmp/ctrpf
 
