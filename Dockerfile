@@ -15,7 +15,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Installation de libctrpf depuis CTRPluginFramework-BlankTemplate (PabloMK7)
 WORKDIR /tmp/ctrpf
 RUN git clone --depth 1 https://github.com/PabloMK7/CTRPluginFramework-BlankTemplate.git \
-    && cp -r CTRPluginFramework-BlankTemplate/libctrpf/* "${DEVKITPRO}/" \
+    && ls -la CTRPluginFramework-BlankTemplate \
+    && if [ -d "CTRPluginFramework-BlankTemplate/libctrpf" ]; then \
+         cp -r CTRPluginFramework-BlankTemplate/libctrpf/* "${DEVKITPRO}/"; \
+       elif [ -d "CTRPluginFramework-BlankTemplate/include" ] || [ -d "CTRPluginFramework-BlankTemplate/lib" ]; then \
+         cp -r CTRPluginFramework-BlankTemplate/include CTRPluginFramework-BlankTemplate/lib "${DEVKITPRO}/" 2>/dev/null || true; \
+       fi \
     && rm -rf /tmp/ctrpf
 
 # Compilation et installation de 3gxtool et bannertool
