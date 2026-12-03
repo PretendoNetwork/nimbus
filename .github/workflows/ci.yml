@@ -1,36 +1,33 @@
-name: Build CI
+name: Build Nimbus
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - "feat/**"
   pull_request:
-    branches: [ main, master ]
+    branches:
+      - main
 
 jobs:
   build:
-    name: Build application and plugin
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      - name: Build Docker image
+      - name: Build Docker environment
         run: docker build -t nimbus-builder .
 
-      - name: Build application and plugin in container
-        run: |
-          docker run --rm -v "${{ github.workspace }}:/workspace" -w /workspace nimbus-builder \
-            bash -c "make -C app && make -C plugin"
-
-      - name: Collect build artifacts
-        run: |
-          mkdir -p dist
-          cp app/*.3dsx dist/
-          cp plugin/*.3gx dist/
+      - name: Build app and plugin inside container
+        run: docker run --rm -v "${{ github.workspace }}:/workspace" nimbus-builder bash -c "make -C app 3dsx && make -C plugin"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: nimbus-dev-build
-          path: dist/
+          path: |
+            app/*.3dsx
+            plugin/*.3gx
