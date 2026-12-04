@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "feat/**"
+      - "ci/**"
   pull_request:
     branches:
       - main
@@ -31,3 +32,4 @@ jobs:
           path: |
             app/*.3dsx
             plugin/*.3gx
+            
